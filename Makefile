@@ -6,7 +6,7 @@
 #    By: abronner <abronner@student.42berlin.de>    +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/02/12 15:21:49 by abronner          #+#    #+#              #
-#    Updated: 2026/02/12 16:20:46 by abronner         ###   ########.fr        #
+#    Updated: 2026/11/28 17:17:48 by abronner         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -93,18 +93,28 @@ SRC_GNL		+= get_next_line_utils.c
 
 OBJ_GNL		:= $(SRC_GNL:.c=.o)
 OBJ_GNL		:= $(addprefix $(OBJ_DIR)/, $(OBJ_GNL))
+DEPS		+= $(OBJ_GNL:%.o=%.d)
 
 vpath %.c $(SRC_DIR)/scratch
 SRC_SCRATCH	:= scratch_buffer.c
 
 OBJ_SCRATCH	:= $(SRC_SCRATCH:.c=.o)
 OBJ_SCRATCH	:= $(addprefix $(OBJ_DIR)/, $(OBJ_SCRATCH))
+DEPS		+= $(OBJ_SCRATCH:%.o=%.d)
 
-DEPS		+= $(OBJ_GNL:%.o=%.d)
+vpath %.c $(SRC_DIR)/strview
+SRC_STRVIEW	:= strview_split.c
+SRC_STRVIEW	+= strview_trim_char.c
+SRC_STRVIEW	+= strview_trim_fn.c
+
+OBJ_STRVIEW	:= $(SRC_STRVIEW:.c=.o)
+OBJ_STRVIEW	:= $(addprefix $(OBJ_DIR)/, $(OBJ_STRVIEW))
+DEPS		+= $(OBJ_STRVIEW:%.o=%.d)
 
 # * MISC ********************************************************************* #
 
-DOTFILES	:= .ctype .std .string .split .put .list .gnl .scratch
+DOTFILES	:= .ctype .std .string .split .put .list .gnl .scratch \
+		   .strview
 
 # * COMMANDS ***************************************************************** #
 
@@ -204,6 +214,13 @@ scratch: .scratch
 	@ar rcs $(NAME) $(OBJ_SCRATCH)
 	@$(PRNT) "Adding $(P_SCRATCH) files to $(P_NAME).\n"
 
+strview: .strview
+
+.strview: $(OBJ_DIR) $(OBJ_STRVIEW)
+	@touch .strview
+	@ar rcs $(NAME) $(OBJ_STRVIEW)
+	@$(PRNT) "Adding $(P_STRVIEW) files to $(P_NAME).\n"
+
 $(NAME): p_name
 
 p_name: ctype std string split put list gnl
@@ -255,5 +272,7 @@ P_LIST=$(C_YLW)$(BLD)list$(RESET)
 P_GNL=$(C_YLW)$(BLD)gnl$(RESET)
 
 P_SCRATCH=$(C_YLW)$(BLD)scratch$(RESET)
+
+P_SCRATCH=$(C_YLW)$(BLD)strview$(RESET)
 
 P_AT=$(C_GRN)$(BLD)$@$(RESET)
